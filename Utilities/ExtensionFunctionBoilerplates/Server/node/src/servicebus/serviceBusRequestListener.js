@@ -2,10 +2,11 @@
 
 const { ServiceBusClient } = require("@azure/service-bus");
 const { createReply } = require("../core/reply");
+const { replyProperties } = require("../core/h2rContext");
 
 /**
  * Receives requests from the source queue with peek-lock and sends each reply to the destination queue with the
- * request's CorrelationId (which is how H2R matches it).
+ * request's CorrelationId (which is how H2R matches it) and its h2rContext property, if it has one.
  * The SDK completes a request when processMessage returns and abandons it if it throws (the reply could not be sent);
  * abandoned requests are redelivered, then dead-lettered after the queue's max delivery count.
  *
@@ -23,7 +24,12 @@ function startRequestListener(config, processRequest) {
     console.log(`Received request ${correlationId}`);
     const reply = await createReply(processRequest, message.body, correlationId);
     // The SDK sends an object body as JSON.
-    await sender.sendMessages({ body: reply, correlationId, contentType: "application/json" });
+    await sender.sendMessages({
+      body: reply,
+      correlationId,
+      contentType: "application/json",
+      applicationProperties: replyProperties(message.applicationProperties),
+    });
     console.log(`Replied to request ${correlationId}`);
   }
 
