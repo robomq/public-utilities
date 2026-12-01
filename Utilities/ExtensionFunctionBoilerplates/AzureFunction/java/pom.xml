@@ -55,6 +55,7 @@
           <appName>${functionAppName}</appName>
           <resourceGroup>${functionResourceGroup}</resourceGroup>
           <region>${functionRegion}</region>
+          <pricingTier>Flex Consumption</pricingTier>
           <runtime>
             <os>linux</os>
             <javaVersion>17</javaVersion>
