@@ -7,7 +7,7 @@ namespace RoboMQ.Extension;
 
 /// <summary>
 /// Azure Function entry point. The Service Bus trigger receives each request from the queue in the SourceQueue setting;
-/// the reply is sent with the Service Bus SDK so the CorrelationId H2R needs is always set.
+/// the reply is sent with the Service Bus SDK so the CorrelationId and h2rContext property H2R needs are always set.
 /// Azure completes the request when Run returns and abandons it when Run throws (the reply could not be sent);
 /// abandoned requests are retried, then dead-lettered after the queue's max delivery count.
 /// Settings (app settings in Azure, local.settings.json locally): ServiceBusConnection, SourceQueue, DestinationQueue.
@@ -30,9 +30,9 @@ public class ExtensionFunction(ILogger<ExtensionFunction> logger)
         var correlationId = message.CorrelationId;
         logger.LogInformation("Received request {CorrelationId}", correlationId);
         var reply = await RequestService.CreateReplyAsync(message.Body.ToString(), correlationId);
-        await Sender.SendMessageAsync(
-            new ServiceBusMessage(reply) { CorrelationId = correlationId, ContentType = "application/json" },
-            cancellationToken);
+        var replyMessage = new ServiceBusMessage(reply) { CorrelationId = correlationId, ContentType = "application/json" };
+        H2rContext.Copy(message.ApplicationProperties, replyMessage.ApplicationProperties);
+        await Sender.SendMessageAsync(replyMessage, cancellationToken);
         logger.LogInformation("Replied to request {CorrelationId}", correlationId);
     }
 
