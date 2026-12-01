@@ -66,6 +66,9 @@ Both run guides use this check.
    { "status": "success", "timestamp": "2026-11-16T10:00:00.123Z" }
    ```
 5. Check **extension-requests** again: its active message count should be back to 0, and its **dead-letter** count should be 0.
+6. Send one more request with Correlation Id `test-2`, and this time also add a **Custom property**: name `h2rContext`,
+   type string, value `{"extensionFunctionName":"License"}`. Peek the reply queue again and open the `test-2` reply:
+   under **Custom properties** it should have `h2rContext` with exactly the same value. The `test-1` reply has none.
 
 *Peek* doesn't remove messages. To empty the reply queue between tests, use **Receive messages** with *Receive and delete*.
 

@@ -27,9 +27,13 @@ These templates handle the queues and the reply. You only write your business lo
 **Request** (H2R → source queue)
 - Body: a JSON object. Your function receives it already parsed.
 - `CorrelationId` (broker property): identifies the request. Your function receives it for logging.
+- `h2rContext` (application property, optional): a JSON string H2R uses to process the reply, for example
+  `{"extensionFunctionName":"License"}`. Your code doesn't need it; the templates pass it back without reading it.
 
 **Reply** (your code → destination queue)
 - `CorrelationId` is the request's CorrelationId. This is how H2R matches the reply. The templates set it for you.
+- `h2rContext` is the request's `h2rContext`, unchanged, when the request had one. The templates set it for you. Because
+  it is copied as-is, H2R can add keys to it without any change to the templates or your code.
 - Content type `application/json`, with this body:
 
 ```json
