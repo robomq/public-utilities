@@ -6,7 +6,7 @@ namespace RoboMQ.Extension.ServiceBus;
 
 /// <summary>
 /// Receives requests from the source queue with peek-lock and sends each reply to the destination queue with the
-/// request's CorrelationId (which is how H2R matches it).
+/// request's CorrelationId (which is how H2R matches it) and its h2rContext property, if it has one.
 /// The SDK completes a request when the handler returns and abandons it when it throws (the reply could not be sent);
 /// abandoned requests are redelivered, then dead-lettered after the queue's max delivery count.
 /// </summary>
@@ -45,9 +45,9 @@ public sealed class ServiceBusRequestListener : IAsyncDisposable
         var correlationId = args.Message.CorrelationId;
         Console.WriteLine($"Received request {correlationId}");
         var reply = await _requestService.CreateReplyAsync(args.Message.Body.ToString(), correlationId);
-        await _sender.SendMessageAsync(
-            new ServiceBusMessage(reply) { CorrelationId = correlationId, ContentType = "application/json" },
-            args.CancellationToken);
+        var replyMessage = new ServiceBusMessage(reply) { CorrelationId = correlationId, ContentType = "application/json" };
+        H2rContext.Copy(args.Message.ApplicationProperties, replyMessage.ApplicationProperties);
+        await _sender.SendMessageAsync(replyMessage, args.CancellationToken);
         Console.WriteLine($"Replied to request {correlationId}");
     }
 

@@ -306,7 +306,8 @@ Finally, trigger the extension function from H2R and check that H2R shows the re
 
 1. Click the **Azure** icon → **Workspace** section (bottom of the panel) → the **Deploy** (cloud with arrow) icon →
    **Deploy to Function App...**
-2. Choose **+ Create new Function App in Azure... (Advanced)** and answer the prompts:
+2. Choose **+ Create new Function App in Azure... (Advanced)**. **Do not pick an existing Function App from the list**:
+   a deploy replaces all the code in that app, so any functions already running there are removed. Answer the prompts:
    - **Name:** globally unique, for example `acme-h2r-extension`
    - **Runtime stack:** Node.js, version **20** or newer
    - **Resource group** and **region:** your choice

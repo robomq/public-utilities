@@ -1,7 +1,7 @@
 """Azure Function entry point (Python v2 programming model). You do not need to change this file.
 
 The Service Bus trigger receives each request from the queue in the SourceQueue setting; the reply is sent with the
-Service Bus SDK because an output binding cannot set the CorrelationId H2R needs.
+Service Bus SDK because an output binding cannot set the CorrelationId and h2rContext property H2R needs.
 Azure completes the request when the function returns and abandons it when the function raises (the reply could not
 be sent); abandoned requests are retried, then dead-lettered after the queue's max delivery count.
 Settings (app settings in Azure, local.settings.json locally): ServiceBusConnection, SourceQueue, DestinationQueue.
@@ -14,6 +14,7 @@ import azure.functions as func
 from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
 from business_logic import process_request
+from core.h2r_context import reply_properties
 from core.reply import create_reply
 
 CONNECTION_SETTING = "ServiceBusConnection"
@@ -41,5 +42,6 @@ def extension_function(message: func.ServiceBusMessage) -> None:
     correlation_id = message.correlation_id
     logging.info("Received request %s", correlation_id)
     reply = create_reply(process_request, message.get_body(), correlation_id)
-    _sender.send_messages(ServiceBusMessage(reply, correlation_id=correlation_id, content_type="application/json"))
+    _sender.send_messages(ServiceBusMessage(reply, correlation_id=correlation_id, content_type="application/json",
+                                            application_properties=reply_properties(message.application_properties)))
     logging.info("Replied to request %s", correlation_id)
